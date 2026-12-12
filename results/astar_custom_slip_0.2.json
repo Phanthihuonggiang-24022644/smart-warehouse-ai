@@ -1,0 +1,242 @@
+{
+  "episodes": 30,
+  "maps": [
+    "detour",
+    "narrow",
+    "early_goal"
+  ],
+  "grids": {
+    "detour": [
+      "S#P",
+      "...",
+      "..G"
+    ],
+    "narrow": [
+      "S..#..P",
+      "...#...",
+      ".......",
+      "...#...",
+      "..G#..."
+    ],
+    "early_goal": [
+      "S.G.P"
+    ]
+  },
+  "slip_probability": 0.2,
+  "success_rate": 1.0,
+  "mean_reward": 11.077,
+  "mean_steps": 13.07,
+  "mean_steps_successful": 13.07,
+  "results": [
+    {
+      "map": "detour",
+      "seed": 0,
+      "success": true,
+      "steps": 7,
+      "total_reward": 11.25
+    },
+    {
+      "map": "detour",
+      "seed": 1,
+      "success": true,
+      "steps": 8,
+      "total_reward": 11.65
+    },
+    {
+      "map": "detour",
+      "seed": 2,
+      "success": true,
+      "steps": 9,
+      "total_reward": 10.05
+    },
+    {
+      "map": "detour",
+      "seed": 3,
+      "success": true,
+      "steps": 6,
+      "total_reward": 11.85
+    },
+    {
+      "map": "detour",
+      "seed": 4,
+      "success": true,
+      "steps": 6,
+      "total_reward": 11.85
+    },
+    {
+      "map": "detour",
+      "seed": 5,
+      "success": true,
+      "steps": 8,
+      "total_reward": 10.65
+    },
+    {
+      "map": "detour",
+      "seed": 6,
+      "success": true,
+      "steps": 8,
+      "total_reward": 11.65
+    },
+    {
+      "map": "detour",
+      "seed": 7,
+      "success": true,
+      "steps": 6,
+      "total_reward": 11.85
+    },
+    {
+      "map": "detour",
+      "seed": 8,
+      "success": true,
+      "steps": 9,
+      "total_reward": 11.05
+    },
+    {
+      "map": "detour",
+      "seed": 9,
+      "success": true,
+      "steps": 9,
+      "total_reward": 11.05
+    },
+    {
+      "map": "narrow",
+      "seed": 0,
+      "success": true,
+      "steps": 26,
+      "total_reward": 10.35
+    },
+    {
+      "map": "narrow",
+      "seed": 1,
+      "success": true,
+      "steps": 22,
+      "total_reward": 9.75
+    },
+    {
+      "map": "narrow",
+      "seed": 2,
+      "success": true,
+      "steps": 22,
+      "total_reward": 11.75
+    },
+    {
+      "map": "narrow",
+      "seed": 3,
+      "success": true,
+      "steps": 24,
+      "total_reward": 10.55
+    },
+    {
+      "map": "narrow",
+      "seed": 4,
+      "success": true,
+      "steps": 28,
+      "total_reward": 9.15
+    },
+    {
+      "map": "narrow",
+      "seed": 5,
+      "success": true,
+      "steps": 26,
+      "total_reward": 11.35
+    },
+    {
+      "map": "narrow",
+      "seed": 6,
+      "success": true,
+      "steps": 28,
+      "total_reward": 9.15
+    },
+    {
+      "map": "narrow",
+      "seed": 7,
+      "success": true,
+      "steps": 24,
+      "total_reward": 10.55
+    },
+    {
+      "map": "narrow",
+      "seed": 8,
+      "success": true,
+      "steps": 22,
+      "total_reward": 11.75
+    },
+    {
+      "map": "narrow",
+      "seed": 9,
+      "success": true,
+      "steps": 22,
+      "total_reward": 10.75
+    },
+    {
+      "map": "early_goal",
+      "seed": 0,
+      "success": true,
+      "steps": 7,
+      "total_reward": 11.55
+    },
+    {
+      "map": "early_goal",
+      "seed": 1,
+      "success": true,
+      "steps": 7,
+      "total_reward": 11.55
+    },
+    {
+      "map": "early_goal",
+      "seed": 2,
+      "success": true,
+      "steps": 9,
+      "total_reward": 10.35
+    },
+    {
+      "map": "early_goal",
+      "seed": 3,
+      "success": true,
+      "steps": 6,
+      "total_reward": 12.15
+    },
+    {
+      "map": "early_goal",
+      "seed": 4,
+      "success": true,
+      "steps": 6,
+      "total_reward": 12.15
+    },
+    {
+      "map": "early_goal",
+      "seed": 5,
+      "success": true,
+      "steps": 8,
+      "total_reward": 10.95
+    },
+    {
+      "map": "early_goal",
+      "seed": 6,
+      "success": true,
+      "steps": 7,
+      "total_reward": 11.55
+    },
+    {
+      "map": "early_goal",
+      "seed": 7,
+      "success": true,
+      "steps": 6,
+      "total_reward": 12.15
+    },
+    {
+      "map": "early_goal",
+      "seed": 8,
+      "success": true,
+      "steps": 8,
+      "total_reward": 10.95
+    },
+    {
+      "map": "early_goal",
+      "seed": 9,
+      "success": true,
+      "steps": 8,
+      "total_reward": 10.95
+    }
+  ]
+}
