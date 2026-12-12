@@ -22,6 +22,51 @@ without inspecting future random draws or altering evaluation environments.
 
 ACTIONS = ('UP', 'RIGHT', 'DOWN', 'LEFT')
 
+# Bảng ánh xạ từ mỗi hành động sang độ thay đổi tọa độ (d_row, d_col) trên bản đồ lưới
+DELTAS = {
+    'UP': (-1, 0),     # Lên trên: giảm chỉ số hàng đi 1
+    'RIGHT': (0, 1),   # Sang phải: tăng chỉ số cột lên 1
+    'DOWN': (1, 0),    # Xuống dưới: tăng chỉ số hàng lên 1
+    'LEFT': (0, -1),   # Sang trái: giảm chỉ số cột đi 1
+}
+
+
+def get_neighbors(grid, position):
+    """Trả về danh sách các cặp (action, next_position) hợp lệ từ position.
+
+    Tham số:
+        grid: Bản đồ lưới hình chữ nhật dạng list các chuỗi ('#' là tường, các ký tự khác đi được).
+        position: Tọa độ hiện tại dạng (row, col) hoặc [row, col], chỉ số bắt đầu từ 0.
+
+    Trả về:
+        Danh sách các cặp (action, (next_row, next_col)) nằm trong biên bản đồ và không va tường.
+    """
+    # Kiểm tra bản đồ rỗng để tránh lỗi khi đọc kích thước
+    if not grid or not grid[0]:
+        return []
+
+    # Đọc kích thước động từ grid để tương thích với mọi bản đồ hình chữ nhật
+    rows = len(grid)
+    cols = len(grid[0])
+    row, col = position  # Giải nén tọa độ hiện tại (hỗ trợ cả tuple và list)
+
+    # Nếu vị trí hiện tại nằm ngoài bản đồ hoặc đứng trên tường thì không có ô kề hợp lệ
+    if not (0 <= row < rows and 0 <= col < cols) or grid[row][col] == '#':
+        return []
+
+    neighbors = []
+    # Duyệt lần lượt 4 hướng theo đúng thứ tự chuẩn trong ACTIONS
+    for action in ACTIONS:
+        d_row, d_col = DELTAS[action]
+        next_row = row + d_row
+        next_col = col + d_col
+
+        # Kiểm tra ô mới phải nằm trong ranh giới bản đồ trước rồi mới kiểm tra không phải tường '#'
+        if 0 <= next_row < rows and 0 <= next_col < cols and grid[next_row][next_col] != '#':
+            # Lưu tọa độ dạng tuple để A* dùng làm khóa cho g_score và came_from
+            neighbors.append((action, (next_row, next_col)))
+
+    return neighbors
 
 def manhattan(position, target):
     """Tính khoảng cách Manhattan giữa hai ô.
