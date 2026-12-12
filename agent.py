@@ -23,6 +23,17 @@ without inspecting future random draws or altering evaluation environments.
 ACTIONS = ('UP', 'RIGHT', 'DOWN', 'LEFT')
 
 
+def manhattan(position, target):
+    """Tính khoảng cách Manhattan giữa hai ô.
+
+    position, target: tuple/list dạng (row, col), chỉ số bắt đầu từ 0.
+    Trả về |row1 - row2| + |col1 - col2| — dùng làm h_score cho A*.
+    Heuristic này admissible trên lưới 4 hướng, chi phí mỗi bước = 1.
+    """
+    row1, col1 = position
+    row2, col2 = target
+    return abs(row1 - row2) + abs(col1 - col2)
+
 
 
 
@@ -49,6 +60,3 @@ class Agent:
         return 'UP'
 
     # Add your helper functions/classes in this file as needed.
-def manhattan(position, target):
-    """Tính khoảng cách Manhattan giữa hai ô (hàng, cột)."""
-    return abs(position[0] - target[0]) + abs(position[1] - target[1])
