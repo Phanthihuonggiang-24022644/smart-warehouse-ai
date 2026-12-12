@@ -23,6 +23,9 @@ without inspecting future random draws or altering evaluation environments.
 ACTIONS = ('UP', 'RIGHT', 'DOWN', 'LEFT')
 
 
+
+
+
 class Agent:
     """Replace the placeholder logic with your team's chosen AI solution."""
 
@@ -46,3 +49,6 @@ class Agent:
         return 'UP'
 
     # Add your helper functions/classes in this file as needed.
+def manhattan(position, target):
+    """Tính khoảng cách Manhattan giữa hai ô (hàng, cột)."""
+    return abs(position[0] - target[0]) + abs(position[1] - target[1])
