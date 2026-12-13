@@ -2,7 +2,14 @@ import unittest
 from copy import deepcopy
 from unittest.mock import call, patch
 
-from agent import Agent, manhattan
+import agent
+from agent import Agent, astar, manhattan, reconstruct_path
+
+
+requires_real_neighbors = unittest.skipUnless(
+    hasattr(agent, "get_neighbors"),
+    "Chờ tích hợp get_neighbors() thật",
+)
 
 
 class TestAgentIntegration(unittest.TestCase):
@@ -17,8 +24,8 @@ class TestAgentIntegration(unittest.TestCase):
         self.agent = Agent()
         self.agent.reset(self.obs)
 
-        # Giả lập hai hàm của Issue #1 và #2 trong từng test.
-        planner = patch("agent.astar", create=True)
+        # Giả lập A* và tạo tạm get_neighbors nếu hàm chưa có trong agent.py.
+        planner = patch("agent.astar")
         self.astar = planner.start()
         self.addCleanup(planner.stop)
 
@@ -190,6 +197,59 @@ class TestAgentIntegration(unittest.TestCase):
         self.assertEqual(self.obs, original)
 
 
+class AstarTests(unittest.TestCase):
+    # Kiểm tra đường vòng 6 bước, từng lệnh đều hợp lệ và tới đúng đích.
+    @requires_real_neighbors
+    def test_shortest_path_around_wall(self):
+        grid = ["S.#.G", ".....", "....."]
+        position = (0, 0)
+        target = (0, 4)
+        path_actions = astar(grid, position, target)
+
+        self.assertIsNotNone(path_actions)
+        self.assertEqual(len(path_actions), 6)
+        for action in path_actions:
+            neighbors = dict(agent.get_neighbors(grid, position))
+            self.assertIn(action, neighbors)
+            position = neighbors[action]
+        self.assertEqual(position, target)
+
+    # Kiểm tra A* trả [] ngay khi điểm đầu trùng đích.
+    def test_start_is_target(self):
+        self.assertEqual(astar([".P."], [0, 1], (0, 1)), [])
+
+    # Kiểm tra A* trả None khi đích bị tường cô lập.
+    @requires_real_neighbors
+    def test_unreachable_target(self):
+        grid = ["S#G", "..#", "..."]
+        self.assertIsNone(astar(grid, (0, 0), (0, 2)))
+
+    # Kiểm tra A* thật dựng đúng thứ tự lệnh từ các ô kề giả lập.
+    def test_astar_with_mocked_neighbors(self):
+        grid = ["S.", ".P"]
+        start = (0, 0)
+        target = (1, 1)
+
+        neighbors_by_position = {
+            (0, 0): [("RIGHT", (0, 1))],
+            (0, 1): [("DOWN", (1, 1))],
+        }
+
+        with patch("agent.get_neighbors", create=True) as mocked_neighbors:
+            mocked_neighbors.side_effect = (
+                lambda grid, position: neighbors_by_position[position]
+            )
+            path_actions = astar(grid, start, target)
+
+        self.assertEqual(path_actions, ["RIGHT", "DOWN"])
+
+    # Kiểm tra A* thật trả None khi ô xuất phát không có ô kề.
+    def test_astar_without_available_neighbors(self):
+        with patch("agent.get_neighbors", create=True, return_value=[]):
+            path_actions = astar(["S#P"], (0, 0), (0, 2))
+
+        self.assertIsNone(path_actions)
+
 
 class ManhattanTests(unittest.TestCase):
     def test_same_position(self):
@@ -241,6 +301,177 @@ class ManhattanTests(unittest.TestCase):
 
     def test_returns_int(self):
         self.assertIsInstance(manhattan((1, 2), (3, 4)), int)
+
+
+class ReconstructPathTests(unittest.TestCase):
+    # Kiểm tra khi điểm xuất phát trùng với đích.
+    def test_same_cell(self):
+        self.assertEqual(reconstruct_path({}, (1, 2), (1, 2)), [])
+
+    # Kiểm tra truy vết đường đi chỉ có một hành động.
+    def test_one_step(self):
+        came_from = {(1, 0): ((1, 1), "LEFT")}
+        path_actions = reconstruct_path(came_from, (1, 1), (1, 0))
+
+        self.assertEqual(path_actions, ["LEFT"])
+
+    # Kiểm tra thứ tự hành động sau khi truy vết và đảo ngược danh sách.
+    def test_action_order(self):
+        came_from = {
+            (0, 1): ((0, 0), "RIGHT"),
+            (1, 1): ((0, 1), "DOWN"),
+            (1, 0): ((1, 1), "LEFT"),
+        }
+
+        path_actions = reconstruct_path(came_from, (0, 0), (1, 0))
+
+        self.assertEqual(path_actions, ["RIGHT", "DOWN", "LEFT"])
+
+    # Kiểm tra chỉ truy vết các ô cha thuộc đường đi tới đích.
+    def test_ignore_other_branch(self):
+        came_from = {
+            (1, 0): ((0, 0), "DOWN"),
+            (0, 1): ((0, 0), "RIGHT"),
+            (1, 1): ((1, 0), "RIGHT"),
+        }
+
+        path_actions = reconstruct_path(came_from, (0, 0), (1, 1))
+
+        self.assertEqual(path_actions, ["DOWN", "RIGHT"])
+
+
+@requires_real_neighbors
+class AstarExtraTests(unittest.TestCase):
+    # Kiểm tra tìm đường trên bản đồ chỉ có một hàng.
+    def test_single_row(self):
+        grid = ["P..S"]
+        path_actions = astar(grid, (0, 3), (0, 0))
+
+        self.assertEqual(path_actions, ["LEFT", "LEFT", "LEFT"])
+
+    # Kiểm tra tìm đường trên bản đồ chỉ có một cột.
+    def test_single_column(self):
+        grid = ["G", ".", "P"]
+        path_actions = astar(grid, (2, 0), (0, 0))
+
+        self.assertEqual(path_actions, ["UP", "UP"])
+
+    # Kiểm tra A* nhận tọa độ điểm đầu và đích dưới dạng list.
+    def test_list_coordinates(self):
+        path_actions = astar(["SP"], [0, 0], [0, 1])
+
+        self.assertEqual(path_actions, ["RIGHT"])
+
+    # Kiểm tra robot phải đi xa đích trước để thoát khỏi ngõ cụt.
+    def test_move_away_first(self):
+        grid = [
+            "..S#P",
+            ".###.",
+            ".....",
+        ]
+        path_actions = astar(grid, (0, 2), (0, 4))
+
+        expected = [
+            "LEFT", "LEFT",
+            "DOWN", "DOWN",
+            "RIGHT", "RIGHT", "RIGHT", "RIGHT",
+            "UP", "UP",
+        ]
+
+        self.assertEqual(path_actions, expected)
+
+    # Kiểm tra A* chọn đường 6 bước khi có hai đường vòng dài 6 và 8 bước.
+    def test_shorter_detour(self):
+        grid = [
+            ".....",
+            "S.#.P",
+            "..#..",
+            ".....",
+        ]
+        path_actions = astar(grid, (1, 0), (1, 4))
+
+        self.assertIsNotNone(path_actions)
+        self.assertEqual(len(path_actions), 6)
+
+    # Kiểm tra khi tồn tại nhiều đường đi ngắn nhất có cùng chi phí.
+    def test_equal_paths(self):
+        grid = ["S.", ".P"]
+        path_actions = astar(grid, (0, 0), (1, 1))
+
+        self.assertIn(
+            path_actions,
+            [
+                ["RIGHT", "DOWN"],
+                ["DOWN", "RIGHT"],
+            ],
+        )
+
+    # Kiểm tra robot không thể đi chéo khi cả hai hướng đều bị tường chặn.
+    def test_no_diagonal(self):
+        grid = ["S#", "#P"]
+        path_actions = astar(grid, (0, 0), (1, 1))
+
+        self.assertIsNone(path_actions)
+
+    # Kiểm tra A* tìm đường liên tiếp cho hai chặng S đến P và P đến G.
+    def test_two_stages(self):
+        grid = [
+            "S.P",
+            "##.",
+            "G..",
+        ]
+        start = (0, 0)
+        pickup = (0, 2)
+        goal = (2, 0)
+
+        path_to_pickup = astar(grid, start, pickup)
+        path_to_goal = astar(grid, pickup, goal)
+
+        self.assertEqual(path_to_pickup, ["RIGHT", "RIGHT"])
+        self.assertEqual(path_to_goal, ["DOWN", "DOWN", "LEFT", "LEFT"])
+
+
+@requires_real_neighbors
+class AgentWithRealAstarTests(unittest.TestCase):
+    # Kiểm tra Agent sử dụng A* thật để chuyển đích sau khi lấy hàng.
+    def test_pickup_switch(self):
+        obs = {
+            "grid": ["SP", "#G"],
+            "position": (0, 0),
+            "pickup": (0, 1),
+            "goal": (1, 1),
+            "carrying": False,
+        }
+
+        robot_agent = Agent()
+        robot_agent.reset(obs)
+
+        # Robot chưa có hàng nên đi sang phải để tới P.
+        self.assertEqual(robot_agent.act(obs), "RIGHT")
+
+        # Sau khi lấy hàng, robot đi xuống để tới G.
+        after = dict(obs, position=(0, 1), carrying=True)
+        self.assertEqual(robot_agent.act(after), "DOWN")
+
+    # Kiểm tra Agent sử dụng A* thật để tìm lại đường sau khi trượt.
+    def test_replan_after_slip(self):
+        obs = {
+            "grid": ["S.P", ".#G"],
+            "position": (0, 0),
+            "pickup": (0, 2),
+            "goal": (1, 2),
+            "carrying": False,
+        }
+
+        robot_agent = Agent()
+        robot_agent.reset(obs)
+
+        # Theo đường đi ban đầu, robot cần đi sang phải.
+        self.assertEqual(robot_agent.act(obs), "RIGHT")
+
+        # Sau khi trượt xuống (1, 0), robot phải tìm lại đường và đi lên.
+        after = dict(obs, position=(1, 0))
+        self.assertEqual(robot_agent.act(after), "UP")
 
 
 if __name__ == "__main__":
