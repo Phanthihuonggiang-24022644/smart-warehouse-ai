@@ -20,6 +20,10 @@ perform it inside your agent (e.g. in __init__/reset) using permitted informatio
 without inspecting future random draws or altering evaluation environments.
 """
 
+from heapq import heappop, heappush
+from itertools import count
+
+
 ACTIONS = ('UP', 'RIGHT', 'DOWN', 'LEFT')
 
 # Bảng ánh xạ từ mỗi hành động sang độ thay đổi tọa độ (d_row, d_col) trên bản đồ lưới
@@ -68,6 +72,7 @@ def get_neighbors(grid, position):
 
     return neighbors
 
+
 def manhattan(position, target):
     """Tính khoảng cách Manhattan giữa hai ô.
 
@@ -80,8 +85,52 @@ def manhattan(position, target):
     return abs(row1 - row2) + abs(col1 - col2)
 
 
+def reconstruct_path(came_from, start, target):
+    """Lần ngược từ đích rồi đảo thứ tự để lấy các lệnh từ start đến target."""
+    path_actions = []
+    current_position = target
+    while current_position != start:
+        current_position, action = came_from[current_position]
+        path_actions.append(action)
+    path_actions.reverse()
+    return path_actions
+
+
+def astar(grid, start, target):
+    """Tìm các lệnh đi ngắn nhất trên lưới 4 hướng có chi phí mỗi bước là 1.
+
+    Trả về [] khi đã ở đích và None khi không có đường đi.
+    """
+    start = tuple(start)
+    target = tuple(target)
+    order = count()
+    open_heap = [(manhattan(start, target), next(order), start)]
+    g_score = {start: 0}
+    came_from = {}
+    closed = set()
+
+    while open_heap:
+        _, _, current_position = heappop(open_heap)
+        if current_position in closed:
+            continue
+        if current_position == target:
+            return reconstruct_path(came_from, start, target)
+
+        closed.add(current_position)
+        tentative_g = g_score[current_position] + 1
+        for action, next_position in get_neighbors(grid, current_position):
+            if next_position in closed or tentative_g >= g_score.get(next_position, float("inf")):
+                continue
+            g_score[next_position] = tentative_g
+            came_from[next_position] = (current_position, action)
+            f_score = tentative_g + manhattan(next_position, target)
+            heappush(open_heap, (f_score, next(order), next_position))
+
+    return None
+
+
 class Agent:
-    """Replace the placeholder logic with your team's chosen AI solution."""
+    """Tìm lại đường đến điểm lấy hoặc giao hàng sau mỗi bước."""
 
     def __init__(self):
         """Khởi tạo các thuộc tính của agent."""

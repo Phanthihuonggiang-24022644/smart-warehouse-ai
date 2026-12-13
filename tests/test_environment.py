@@ -34,10 +34,17 @@ class EnvironmentTests(unittest.TestCase):
 
     def test_student_agent_protocol(self):
         cls = load_agent(Path(__file__).resolve().parents[1] / 'agent.py')
-        output = run_episode(cls, map_name='warehouse_a', seed=0, slip_probability=0)
-        self.assertEqual(output['steps'], 100)  # placeholder action UP
-        self.assertFalse(output['success'])
-        self.assertEqual(len(output['trajectory']), 101)
+        for map_name in MAPS:
+            env = Warehouse(map_name)
+            for slip in (0, 0.2):
+                with self.subTest(map_name=map_name, slip=slip):
+                    output = run_episode(cls, map_name=map_name, seed=0, slip_probability=slip)
+                    self.assertTrue(output['success'])
+                    trajectory = output['trajectory']
+                    self.assertEqual(len(trajectory), output['steps'] + 1)
+                    pickup_step = next(step for step in trajectory if step['carrying'])
+                    self.assertEqual(tuple(pickup_step['position']), env.pickup)
+                    self.assertEqual(tuple(trajectory[-1]['position']), env.goal)
 
     def test_arbitrary_agent_supported_without_algorithm_argument(self):
         class DownAgent:

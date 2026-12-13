@@ -2,7 +2,7 @@ import unittest
 from copy import deepcopy
 from unittest.mock import call, patch
 
-from agent import Agent, manhattan
+from agent import Agent, astar, get_neighbors, manhattan
 
 
 class TestAgentIntegration(unittest.TestCase):
@@ -18,11 +18,11 @@ class TestAgentIntegration(unittest.TestCase):
         self.agent.reset(self.obs)
 
         # Giả lập hai hàm của Issue #1 và #2 trong từng test.
-        planner = patch("agent.astar", create=True)
+        planner = patch("agent.astar")
         self.astar = planner.start()
         self.addCleanup(planner.stop)
 
-        neighbors = patch("agent.get_neighbors", create=True)
+        neighbors = patch("agent.get_neighbors")
         self.get_neighbors = neighbors.start()
         self.addCleanup(neighbors.stop)
 
@@ -189,6 +189,28 @@ class TestAgentIntegration(unittest.TestCase):
 
         self.assertEqual(self.obs, original)
 
+
+class AstarTests(unittest.TestCase):
+    def test_shortest_path_around_wall(self):
+        grid = ["S.#.G", ".....", "....."]
+        position = (0, 0)
+        target = (0, 4)
+        path_actions = astar(grid, position, target)
+
+        self.assertIsNotNone(path_actions)
+        self.assertEqual(len(path_actions), 6)
+        for action in path_actions:
+            neighbors = dict(get_neighbors(grid, position))
+            self.assertIn(action, neighbors)
+            position = neighbors[action]
+        self.assertEqual(position, target)
+
+    def test_start_is_target(self):
+        self.assertEqual(astar([".P."], [0, 1], (0, 1)), [])
+
+    def test_unreachable_target(self):
+        grid = ["S#G", "..#", "..."]
+        self.assertIsNone(astar(grid, (0, 0), (0, 2)))
 
 
 class ManhattanTests(unittest.TestCase):
