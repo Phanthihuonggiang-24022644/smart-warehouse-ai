@@ -128,6 +128,112 @@ def astar(grid, start, target):
 
     return None
 
+def build_mdp_model(grid, pickup, goal, slip_probability, rewards):
+    """Xây dựng mô hình chuyển trạng thái của MDP.
+
+    Với mỗi trạng thái và hành động, xét các hướng robot có thể
+    di chuyển do trượt, xác định trạng thái tiếp theo và tính điểm
+    thưởng tương ứng. Các kết quả giống nhau được gộp xác suất.
+
+    Trả về danh sách trạng thái states và bảng chuyển transitions.
+    """
+    pickup = tuple(pickup)
+    goal = tuple(goal)
+    terminal_state = (*goal, True) #trạng thái giao hàng thành công (đích, đã mang hàng)
+
+    states = [] #danh sách trạng thai hợp lệ (row, col, carrying)
+    transitions = {}  # (state, action) -> danh sách (probability, next_state, reward, is_terminal)
+
+    #1.tạo danh sách trạng thái hợp lệ từ bản đồ grid
+    for row, line in enumerate(grid):
+        for col, cell in enumerate(line):
+            if cell != "#":
+                for carrying in (False, True):
+                    states.append((row, col, carrying))
+
+    p = slip_probability
+
+    for state in states:
+        row, col, carrying = state
+        position = (row, col)
+        target = goal if carrying else pickup
+        distance_before = manhattan(position, target)
+
+        # 2.xét tất cả các hành động có thể thực hiện từ trạng thái hiện tại
+        for i, action in enumerate(ACTIONS):
+
+            # Nếu trạng thái hiện tại là trạng thái kết thúc, chỉ có một kết quả duy nhất: vẫn ở trạng thái kết thúc với xác suất 1.0 và điểm thưởng 0.0.
+            if state == terminal_state:
+                transitions[(state, action)] = [
+                    (1.0, terminal_state, 0.0, True)
+                ]
+                continue
+
+            outcomes = {} # key = (next_state, reward, is_terminal), value = xác suất
+            # Hướng robot có thể đi và xác suất đi theo hướng đó
+            directions = [
+                (action, 1 - p),
+                (ACTIONS[i - 1], p / 2),
+                (ACTIONS[(i + 1) % 4], p / 2),
+            ]
+
+            # Xét từng hướng và xác suất tương ứng để tính trạng thái tiếp theo, điểm thưởng và trạng thái kết thúc
+            for direction, probability in directions:
+                if probability == 0:
+                    continue
+
+                d_row, d_col = DELTAS[direction] # lấy độ thay đổi tọa độ theo hướng di chuyển
+                # tính tọa độ tiếp theo dựa trên hướng di chuyển
+                next_row = row + d_row
+                next_col = col + d_col
+
+                # Kiểm tra xem robot có va vào tường hay đi ra ngoài bản đồ không
+                hit_wall = (
+                    not (
+                        0 <= next_row < len(grid)
+                        and 0 <= next_col < len(grid[next_row])
+                    )
+                    or grid[next_row][next_col] == "#"
+                )
+
+                if hit_wall:
+                    next_position = position
+                else:
+                    next_position = (next_row, next_col)
+
+                next_carrying = carrying or next_position == pickup
+                next_state = (*next_position, next_carrying)
+                is_terminal = (next_state == terminal_state)
+
+                reward = rewards["step"] # điểm thưởng mặc định cho mỗi bước đi
+
+                if hit_wall:
+                    reward += rewards["collision"]
+
+                if not carrying and next_carrying:
+                    reward += rewards["pickup"]
+
+                if is_terminal:
+                    reward += rewards["delivery"]
+
+                if carrying == next_carrying:
+                    distance_after = manhattan(next_position, target)
+                    reward += rewards["shaping_weight"] * (
+                        distance_before - distance_after
+                    )
+
+                key = (next_state, reward, is_terminal) # tạo khóa để gộp các kết quả giống nhau
+                outcomes[key] = outcomes.get(key, 0.0) + probability # cộng xác suất nếu đã có kết quả giống nhau
+
+            results = []
+
+            for key, probability in outcomes.items():
+                next_state, reward, is_terminal = key
+                results.append((probability, next_state, reward, is_terminal))
+
+            transitions[(state, action)] = results
+
+    return states, transitions
 
 class Agent:
     """Tìm lại đường đến điểm lấy hoặc giao hàng sau mỗi bước."""
