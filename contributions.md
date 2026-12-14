@@ -39,11 +39,13 @@ Mỗi ca ghi riêng kết quả mong đợi, kết quả thực tế, đánh gi�
 
 ### Quân kiểm thử `astar()` của Tiến
 
+[Issue kiểm thử chéo #17][issue-17]. Các ca dùng tọa độ `(hàng, cột)` từ 0. File kiểm thử là `tests/test_cross_quan.py`.
+
 | Ca | Đầu vào | Kết quả mong đợi | Kết quả thực tế | Đánh giá | Minh chứng |
 | --- | --- | --- | --- | --- | --- |
-| Q1 — Tìm đường vòng | `["S#G", "..."]`, từ `(0, 0)` đến `(0, 2)` | Đường ngắn nhất gồm 4 bước `DOWN`, `RIGHT`, `RIGHT`, `UP` | Chờ cập nhật | Chờ chạy | [File test, log hoặc commit] |
-| Q2 — Đích bị ngăn cách | `["S#G", ".#."]`, từ `(0, 0)` đến `(0, 2)` | `None` | Chờ cập nhật | Chờ chạy | [File test, log hoặc commit] |
-| Q3 — Đã ở đích | `["S#G", "..."]`, điểm đầu và đích đều là `(0, 0)` | `[]` | Chờ cập nhật | Chờ chạy | [File test, log hoặc commit] |
+| Q1 — Tìm đường vòng | `["S#G", "..."]`, từ `(0, 0)` đến `(0, 2)` | Đường ngắn nhất gồm 4 bước `DOWN`, `RIGHT`, `RIGHT`, `UP` | Trả về `['DOWN', 'RIGHT', 'RIGHT', 'UP']` (4 bước hợp lệ, tới đúng `(0, 2)`) | Đạt | `tests/test_cross_quan.py` (`test_q1_detour_around_blocked_direct_path`) |
+| Q2 — Đích bị ngăn cách | `["S#G", ".#."]`, từ `(0, 0)` đến `(0, 2)` | `None` | `None` | Đạt | `tests/test_cross_quan.py` (`test_q2_blocked_target_returns_none`) |
+| Q3 — Đã ở đích | `["S#G", "..."]`, điểm đầu và đích đều là `(0, 0)` | `[]` | `[]` | Đạt | `tests/test_cross_quan.py` (`test_q3_same_start_and_target_returns_empty_list`) |
 
 ### Tiến kiểm thử `build_mdp_model()` của Giang
 
@@ -72,6 +74,7 @@ Ghi người trực tiếp thực hiện, phiên bản code đã chạy, cấu h
 [issue-8]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/8
 [issue-10]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/10
 [issue-16]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/16
+[issue-17]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/17
 [quan-neighbors]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/commit/9d4dc65d7094d201d22181b502d0be888f97f218
 [tien-astar]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/commit/d0b91dc122ddd4d292a0a4f02ba856ccbdf548e4
 [tien-astar-test]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/commit/eddeaf48b9094698e8c2c86986ad454e4ae0da68
