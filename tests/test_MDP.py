@@ -1,7 +1,24 @@
 import unittest
-from agent import get_neighbors
+
+from agent import Agent
+from core.environment import Config, Warehouse
 
 
+class FiniteHorizonTests(unittest.TestCase):
+    def test_same_position_and_cargo_can_require_different_actions(self):
+        env = Warehouse(
+            grid=["..#G", "S.#.", "P..."],
+            config=Config(max_steps=20, slip_probability=0.2),
+        )
+        agent = Agent()
+        initial_obs = env.reset()
+        agent.reset(initial_obs)
+
+        # With cargo, reaching the goal requires going around the wall.
+        # A short deadline favors an action that reduces immediate collision risk.
+        obs = dict(initial_obs, position=[1, 1], carrying=True)
+        self.assertEqual(agent.act(dict(obs, steps_remaining=2)), "LEFT")
+        self.assertEqual(agent.act(dict(obs, steps_remaining=20)), "DOWN")
 class TestGetNeighbors(unittest.TestCase):
     def setUp(self):
         # Bản đồ chữ nhật ngang (3 hàng x 5 cột)

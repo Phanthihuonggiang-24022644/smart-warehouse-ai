@@ -22,6 +22,7 @@ without inspecting future random draws or altering evaluation environments.
 
 from heapq import heappop, heappush
 from itertools import count
+from math import fsum
 
 
 ACTIONS = ('UP', 'RIGHT', 'DOWN', 'LEFT')
@@ -129,49 +130,130 @@ def astar(grid, start, target):
     return None
 
 
+def build_mdp_model(grid, pickup, goal, slip_probability, rewards):
+    """Dựng các kết quả có thể xảy ra khi thực hiện từng lệnh."""
+    states = [
+        (row, col, carrying)
+        for row, cells in enumerate(grid)
+        for col, cell in enumerate(cells)
+        if cell != '#'
+        for carrying in (False, True)
+    ]
+    terminal_state = (*goal, True)
+    side_slip = slip_probability / 2
+    transitions = {}
+
+    for state in states:
+        if state == terminal_state:
+            for action in ACTIONS:
+                transitions[state, action] = [(1.0, state, 0.0, True)]
+            continue
+
+        row, col, carrying = state
+        position = (row, col)
+        neighbors = dict(get_neighbors(grid, position))
+        target = goal if carrying else pickup
+        distance_before = manhattan(position, target)
+        outcomes_by_direction = {}
+        for direction in ACTIONS:
+            next_position = neighbors.get(direction, position)
+            next_carrying = carrying or next_position == pickup
+            next_state = (*next_position, next_carrying)
+            is_terminal = next_state == terminal_state
+            reward = rewards['step']
+            if direction not in neighbors:
+                reward += rewards['collision']
+            if next_carrying and not carrying:
+                reward += rewards['pickup']
+            if is_terminal:
+                reward += rewards['delivery']
+            if carrying == next_carrying:
+                distance_after = manhattan(next_position, target)
+                reward += rewards['shaping_weight'] * (distance_before - distance_after)
+            outcomes_by_direction[direction] = (next_state, reward, is_terminal)
+
+        for index, action in enumerate(ACTIONS):
+            merged = {}
+            for direction, probability in (
+                (action, 1 - slip_probability),
+                (ACTIONS[index - 1], side_slip),
+                (ACTIONS[(index + 1) % len(ACTIONS)], side_slip),
+            ):
+                if probability:
+                    outcome = outcomes_by_direction[direction]
+                    merged[outcome] = merged.get(outcome, 0.0) + probability
+            transitions[state, action] = [
+                (probability, *outcome) for outcome, probability in merged.items()
+            ]
+
+    return states, transitions
+
+
+def finite_horizon_policy(states, transitions, terminal_state, horizon):
+    """Tối đa hóa tổng thưởng kỳ vọng từ mỗi trạng thái và số bước còn lại."""
+    policy = {}
+    # Bắt đầu với giá trị bằng 0 khi hết bước, rồi tăng thời hạn từng bước.
+    values = dict.fromkeys(states, 0.0)
+    for steps_remaining in range(1, horizon + 1):
+        next_values = {terminal_state: 0.0}
+        for state in states:
+            if state == terminal_state:
+                continue
+
+            best_action, best_value = ACTIONS[0], float('-inf')
+            for action in ACTIONS:
+                action_value = fsum(
+                    probability * (reward + (0.0 if is_terminal else values[next_state]))
+                    for probability, next_state, reward, is_terminal in transitions[state, action]
+                )
+                if action_value > best_value:
+                    best_action, best_value = action, action_value
+
+            next_values[state] = best_value
+            policy[steps_remaining, state] = best_action
+        values = next_values
+
+    return policy
+
+
 class Agent:
-    """Tìm lại đường đến điểm lấy hoặc giao hàng sau mỗi bước."""
+    """Lập bảng hành động cho lượt chơi với số bước hữu hạn."""
 
     def __init__(self):
-        """Khởi tạo các thuộc tính của agent."""
-
         self.grid = None
         self.pickup = None
         self.goal = None
+        self.policy = None
 
     def reset(self, obs):
-        """Nhận thông tin môi trường khi bắt đầu lượt chơi."""
-        
-        self.grid = obs["grid"] #lưu bản đồ hiện tại
-        self.pickup = tuple(obs["pickup"]) #tọa độ điểm lấy hàng P
-        self.goal = tuple(obs["goal"]) #tọa độ điểm giao hàng G
+        """Tính bảng hành động từ cấu hình và thời hạn của lượt chơi."""
+        self.grid = obs["grid"]
+        self.pickup = tuple(obs["pickup"])
+        self.goal = tuple(obs["goal"])
+        self.policy = None
+        if "steps_remaining" in obs:
+            states, transitions = build_mdp_model(
+                self.grid, self.pickup, self.goal, obs["slip_probability"], obs["rewards"]
+            )
+            self.policy = finite_horizon_policy(
+                states, transitions, (*self.goal, True), obs["steps_remaining"]
+            )
 
     def act(self, obs):
-        """Choose the next action based on the CURRENT observation.
+        """Chọn một lệnh từ vị trí, trạng thái mang hàng và số bước hiện tại."""
+        position = tuple(obs["position"])
+        carrying = obs["carrying"]
+        if self.policy is not None:
+            state = (*position, carrying)
+            return self.policy.get((obs["steps_remaining"], state), ACTIONS[0])
 
-        Return exactly one of: UP, RIGHT, DOWN, LEFT.
-        The environment will apply the slip probability automatically.
-        """
-
-        grid = self.grid
-        pickup = self.pickup
-        goal = self.goal
-
-        position = tuple(obs["position"]) #lấy vị trí thực tế của robot
-        carrying = obs["carrying"] #kiểm tra xem nó đã mang hàng hay chưa?
-
-        target = goal if carrying else pickup #nếu đã mang thì đích là G còn chưa thì đích là P
-
-        path_actions = astar(grid, position, target) #gọi A* tìm đường đi đến đích từ vị trí hiện tại
-
-        if path_actions is None: #không thể tìm ra đường đi
-            neighbors = get_neighbors(grid, position) #lấy danh sách các ô kề có thể đi
+        # Các quan sát A* cũ chỉ có bản đồ, vị trí và trạng thái mang hàng.
+        target = self.goal if carrying else self.pickup
+        path_actions = astar(self.grid, position, target)
+        if path_actions:
+            return path_actions[0]
+        if path_actions is None:
+            neighbors = get_neighbors(self.grid, position)
             if neighbors:
-                return neighbors[0][0] # trả lệnh đi tới ô đầu tiên trong danh sách
-            return ACTIONS[0] #trả lệnh dự phòng UP nếu không có ô kề đi được
-
-        if path_actions == []: #nếu robot đã đến đích -> đường đi rỗng
-            return ACTIONS[0] #trả lệnh dự phòng UP nếu act() vẫn được gọi
-
-        action = path_actions[0] #hành động thực hiện sẽ là hành động đầu tiên trên đường đi
-        return action
+                return neighbors[0][0]
+        return ACTIONS[0]
