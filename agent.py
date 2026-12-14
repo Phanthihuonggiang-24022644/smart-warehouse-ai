@@ -175,3 +175,28 @@ class Agent:
 
         action = path_actions[0] #hành động thực hiện sẽ là hành động đầu tiên trên đường đi
         return action
+
+
+def compute_action_value(outcomes, values, gamma):
+    """Tính giá trị kỳ vọng Q(s, a) của một hành động tại một trạng thái.
+
+    Công thức Bellman:
+        Q(s, a) = sum( P(s'|s,a) * [ R(s,a,s') + gamma * V_tuong_lai(s') ] )
+    """
+    # Khởi tạo biến tích lũy tổng giá trị kỳ vọng của hành động bằng 0.0
+    action_value = 0.0
+
+    # Duyệt qua từng nhánh kết quả có thể xảy ra (đi đúng hướng, trượt trái, trượt phải...)
+    # Mỗi phần tử gồm: xác suất, trạng thái kế tiếp, điểm thưởng tức thời, cờ kết thúc
+    for probability, next_state, reward, is_terminal in outcomes:
+        # Nếu trạng thái kế tiếp là đích giao hàng xong (is_terminal=True),
+        # lượt chơi kết thúc nên giá trị tương lai bắt buộc bằng 0.0.
+        # Ngược lại, lấy giá trị ước lượng hiện tại của trạng thái kế tiếp từ bảng values.
+        continuation_value = 0.0 if is_terminal else values[next_state]
+
+        # Tính giá trị của nhánh = thưởng tức thời + (hệ số chiết khấu * giá trị tương lai),
+        # sau đó nhân với xác suất xảy ra của nhánh đó rồi cộng dồn vào action_value.
+        action_value += probability * (reward + gamma * continuation_value)
+
+    # Trả về tổng giá trị kỳ vọng cuối cùng của hành động
+    return action_value
