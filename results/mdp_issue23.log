@@ -1,0 +1,14 @@
+Thực nghiệm MDP — issue #23
+Người phụ trách = Đặng Trần Tiến (Foster57)
+Người thực thi = Codex theo yêu cầu của Tiến
+Commit MDP = 4b29e8eddb3ea8f488efc8caf112cf1dd4bb98ed
+Commit A* = 0c5301bae7f08c288c05319ccf505fde02e5ce83
+Python = 3.10.3
+Bản đồ = warehouse_a, warehouse_b, warehouse_c
+Seed = 0–9 trên mỗi bản đồ
+Slip = 0.2 | Tối đa 100 bước mỗi lượt | Reward mặc định
+Lệnh MDP = python -X utf8 -u evaluate.py --agent agent.py --maps warehouse_a warehouse_b warehouse_c --seeds 10 --slip 0.2 --output results\mdp_issue23.json
+Mã thoát = 0
+30 episodes | success=100.0% | mean_reward=11.317 | mean_steps=18.33 | mean_steps_successful=18.33
+Saved: results\mdp_issue23.json
+Đã chạy lại A* và đối chiếu JSON của issue #22. Cả 30 lượt trùng kết quả đã lưu.
