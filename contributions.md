@@ -71,7 +71,7 @@ Ghi người trực tiếp thực hiện, phiên bản code đã chạy, cấu h
 
 | Công việc | Người thực hiện | Nội dung cần ghi | Minh chứng |
 | --- | --- | --- | --- |
-| Đánh giá A* baseline | [Tên] | Commit của bản được chạy, bản đồ, seed, slip và bốn chỉ số | [JSON hoặc log] |
+| Đánh giá A* baseline | Phan Thị Hương Giang | Chạy bản A* tại commit [`0c5301b`](https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/commit/0c5301bae7f08c288c05319ccf505fde02e5ce83) trên `warehouse_a`, `warehouse_b`, `warehouse_c`, seed `0–9` mỗi bản đồ (30 lượt), slip `0.2`, tối đa 100 bước/lượt và reward mặc định. Kết quả đạt `success_rate = 100% (30/30)`, `mean_reward = 11.163`, `mean_steps = 18.37`, `mean_steps_successful = 18.37`. | [JSON](results/astar_baseline_issue22.json) · [Log](results/astar_baseline_issue22.log) |
 | Đánh giá MDP | [Tên] | Commit và kết quả với cùng bản đồ, seed và slip như A* | [JSON hoặc log] |
 | Thí nghiệm thay đổi điều kiện | [Tên] | Điều kiện hoặc tham số đã đổi và ảnh hưởng quan sát được | [JSON, bảng hoặc biểu đồ] |
 | Phân tích lượt chạy cụ thể | [Tên] | Bản đồ, seed, slip, hành vi quan sát được và hướng cải thiện | [Log, replay hoặc mục trong slide báo cáo] |
