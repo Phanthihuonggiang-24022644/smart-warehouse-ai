@@ -1,6 +1,7 @@
 import unittest
 
-from agent import build_mdp_model, compute_action_value
+from agent import Agent, build_mdp_model, compute_action_value
+from core.environment import Config, Warehouse
 
 
 class TestBuildMdpModel(unittest.TestCase):
@@ -392,6 +393,23 @@ class TestComputeActionValue(unittest.TestCase):
         values = {terminal_state: 0.0}
         result = compute_action_value(outcomes, values, gamma=0.9)
         self.assertAlmostEqual(result, 0.0, places=6)
+
+
+class FiniteHorizonTests(unittest.TestCase):
+    def test_same_position_and_cargo_can_require_different_actions(self):
+        env = Warehouse(
+            grid=["..#G", "S.#.", "P..."],
+            config=Config(max_steps=20, slip_probability=0.2),
+        )
+        agent = Agent()
+        initial_obs = env.reset()
+        agent.reset(initial_obs)
+
+        # With cargo, reaching the goal requires going around the wall.
+        # A short deadline favors an action that reduces immediate collision risk.
+        obs = dict(initial_obs, position=[1, 1], carrying=True)
+        self.assertEqual(agent.act(dict(obs, steps_remaining=2)), "LEFT")
+        self.assertEqual(agent.act(dict(obs, steps_remaining=20)), "DOWN")
 
 
 if __name__ == "__main__":

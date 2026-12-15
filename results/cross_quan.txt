@@ -1,0 +1,15 @@
+Code on main: ea95fc06ef28faa174399051bbc24a00e8b1d23c
+Original test commit: 97a97aea9c94f1400886bbdd992ed9dc5a144a13
+Command: python -X utf8 -m unittest discover -s tests -p test_cross_quan.py -v
+
+test_q1_detour_around_blocked_direct_path (test_cross_quan.TestCrossAstarQuan)
+Ca Q1 — Tìm đường vòng trên bản đồ ["S#G", "..."] từ (0, 0) đến (0, 2). ... ok
+test_q2_blocked_target_returns_none (test_cross_quan.TestCrossAstarQuan)
+Ca Q2 — Đích bị ngăn cách hoàn toàn trên bản đồ ["S#G", ".#."]. ... ok
+test_q3_same_start_and_target_returns_empty_list (test_cross_quan.TestCrossAstarQuan)
+Ca Q3 — Điểm đầu trùng điểm đích (0, 0) trên bản đồ ["S#G", "..."]. ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
