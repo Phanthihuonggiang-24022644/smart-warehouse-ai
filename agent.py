@@ -235,8 +235,33 @@ def build_mdp_model(grid, pickup, goal, slip_probability, rewards):
 
     return states, transitions
 
+
+def finite_horizon_policy(states, transitions, terminal_state, horizon):
+    """Tính hành động tối đa hóa tổng thưởng kỳ vọng theo số bước còn lại."""
+    policy = {}
+    values = dict.fromkeys(states, 0.0)
+
+    for steps_remaining in range(1, horizon + 1):
+        next_values = {terminal_state: 0.0}
+        for state in states:
+            if state == terminal_state:
+                continue
+
+            best_action, best_value = ACTIONS[0], float('-inf')
+            for action in ACTIONS:
+                action_value = compute_action_value(transitions[state, action], values, gamma=1.0)
+                if action_value > best_value:
+                    best_action, best_value = action, action_value
+
+            next_values[state] = best_value
+            policy[steps_remaining, state] = best_action
+        values = next_values
+
+    return policy
+
+
 class Agent:
-    """Tìm lại đường đến điểm lấy hoặc giao hàng sau mỗi bước."""
+    """Chọn hành động bằng policy MDP hữu hạn với quan sát đầy đủ."""
 
     def __init__(self):
         """Khởi tạo các thuộc tính của agent."""
@@ -244,13 +269,21 @@ class Agent:
         self.grid = None
         self.pickup = None
         self.goal = None
+        self.policy = None
 
     def reset(self, obs):
-        """Nhận thông tin môi trường khi bắt đầu lượt chơi."""
-        
+        """Chuẩn bị policy theo cấu hình và thời hạn của lượt chơi."""
         self.grid = obs["grid"] #lưu bản đồ hiện tại
         self.pickup = tuple(obs["pickup"]) #tọa độ điểm lấy hàng P
         self.goal = tuple(obs["goal"]) #tọa độ điểm giao hàng G
+        self.policy = None
+        if "steps_remaining" in obs:
+            states, transitions = build_mdp_model(
+                self.grid, self.pickup, self.goal, obs["slip_probability"], obs["rewards"]
+            )
+            self.policy = finite_horizon_policy(
+                states, transitions, (*self.goal, True), obs["steps_remaining"]
+            )
 
     def act(self, obs):
         """Choose the next action based on the CURRENT observation.
@@ -265,7 +298,11 @@ class Agent:
 
         position = tuple(obs["position"]) #lấy vị trí thực tế của robot
         carrying = obs["carrying"] #kiểm tra xem nó đã mang hàng hay chưa?
+        if self.policy is not None:
+            state = (*position, carrying)
+            return self.policy.get((obs["steps_remaining"], state), ACTIONS[0])
 
+        # Quan sát của các bên gọi A* cũ không có thời hạn của lượt chơi.
         target = goal if carrying else pickup #nếu đã mang thì đích là G còn chưa thì đích là P
 
         path_actions = astar(grid, position, target) #gọi A* tìm đường đi đến đích từ vị trí hiện tại

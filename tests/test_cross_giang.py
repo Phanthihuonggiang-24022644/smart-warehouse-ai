@@ -4,7 +4,7 @@ from agent import get_neighbors
 
 
 class TestCrossGiang(unittest.TestCase):
-        # G1: Robot ở góc trên trái, bên phải có tường
+    # G1: Robot ở góc trên trái, bên phải có tường
     def test_g1_top_left_corner(self):
         grid = [
             "S#P",
@@ -25,7 +25,7 @@ class TestCrossGiang(unittest.TestCase):
 
         # So sánh kết quả thực tế với kết quả mong đợi
         self.assertEqual(actual, expected)
-    
+
     def test_g2_surrounded_by_walls(self):
         grid = [".#.", "#S#", ".#."]
         position = (1, 1)

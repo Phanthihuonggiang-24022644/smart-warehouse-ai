@@ -1,0 +1,14 @@
+Python 3.10.3
+$ python -m unittest discover -s tests -p test_cross_tien.py -v
+
+test_first_pickup (test_cross_tien.TestCrossTienMdpModel) ... ok
+test_goal_with_package (test_cross_tien.TestCrossTienMdpModel) ... ok
+test_goal_without_package_moving_away_from_pickup (test_cross_tien.TestCrossTienMdpModel) ... ok
+test_goal_without_package_moving_toward_pickup (test_cross_tien.TestCrossTienMdpModel) ... ok
+test_merges_both_blocked_slip_outcomes (test_cross_tien.TestCrossTienMdpModel) ... ok
+test_slip_distribution_in_open_space (test_cross_tien.TestCrossTienMdpModel) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.010s
+
+OK

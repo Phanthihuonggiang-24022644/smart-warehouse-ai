@@ -1,0 +1,8 @@
+﻿Baseline: A*
+Commit: 0c5301bae7f08c288c05319ccf505fde02e5ce83
+Maps: warehouse_a, warehouse_b, warehouse_c
+Seeds: 0-9 per map | Slip: 0.2 | Max steps: 100 | Rewards: default
+Command: python -X utf8 -u evaluate.py --agent agent.py --maps warehouse_a warehouse_b warehouse_c --seeds 10 --slip 0.2 --output results/astar_baseline_issue22.json
+Exit code: 0
+30 episodes | success=100.0% | mean_reward=11.163 | mean_steps=18.37 | mean_steps_successful=18.37
+Saved: results\astar_baseline_issue22.json
