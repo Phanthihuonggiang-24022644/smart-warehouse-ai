@@ -74,9 +74,20 @@ Ghi người trực tiếp thực hiện, phiên bản code đã chạy, cấu h
 | Công việc | Người thực hiện | Nội dung cần ghi | Minh chứng |
 | --- | --- | --- | --- |
 | Đánh giá A* baseline | Phan Thị Hương Giang | Chạy bản A* tại commit [`0c5301b`](https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/commit/0c5301bae7f08c288c05319ccf505fde02e5ce83) trên `warehouse_a`, `warehouse_b`, `warehouse_c`, seed `0–9` mỗi bản đồ (30 lượt), slip `0.2`, tối đa 100 bước/lượt và reward mặc định. Kết quả đạt `success_rate = 100% (30/30)`, `mean_reward = 11.163`, `mean_steps = 18.37`, `mean_steps_successful = 18.37`. | [JSON](results/astar_baseline_issue22.json) · [Log](results/astar_baseline_issue22.log) |
-| Đánh giá MDP | [Tên] | Commit và kết quả với cùng bản đồ, seed và slip như A* | [JSON hoặc log] |
+| [Đánh giá MDP][issue-23] | Đặng Trần Tiến (phụ trách), Codex (chạy) | Chạy commit [`4b29e8e`](https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/commit/4b29e8eddb3ea8f488efc8caf112cf1dd4bb98ed) trên cùng 3 bản đồ và seed `0–9` của A* (30 lượt), slip `0.2`, tối đa 100 bước mỗi lượt và reward mặc định. | [JSON](results/mdp_issue23.json) · [Log và lệnh chạy](results/mdp_issue23.log) |
 | Thí nghiệm thay đổi điều kiện | [Tên] | Điều kiện hoặc tham số đã đổi và ảnh hưởng quan sát được | [JSON, bảng hoặc biểu đồ] |
 | Phân tích lượt chạy cụ thể | [Tên] | Bản đồ, seed, slip, hành vi quan sát được và hướng cải thiện | [Log, replay hoặc mục trong slide báo cáo] |
+
+### So sánh A* và MDP ở slip 0.2
+
+| Chỉ số | A* baseline | MDP |
+| --- | ---: | ---: |
+| Tỷ lệ thành công | 100% (30/30) | 100% (30/30) |
+| Reward trung bình | 11.163 | 11.317 |
+| Số bước trung bình trên mọi lượt | 18.37 | 18.33 |
+| Số bước trung bình trên các lượt thành công | 18.37 | 18.33 |
+
+Cả hai giao hàng thành công ở cả 30 lượt. MDP có reward trung bình cao hơn 0.154 và dùng tổng cộng 550 bước so với 551 của A*. Số bước thay đổi theo bản đồ. MDP dùng thêm 2 bước trên `warehouse_a` và giảm lần lượt 1 và 2 bước trên `warehouse_b` và `warehouse_c`. Các kết quả áp dụng cho bộ bản đồ và seed ở slip 0.2.
 
 [issue-1]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/1
 [issue-2]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/2
@@ -86,6 +97,7 @@ Ghi người trực tiếp thực hiện, phiên bản code đã chạy, cấu h
 [issue-16]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/16
 [issue-17]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/17
 [issue-18]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/18
+[issue-23]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/23
 [tien-cross-log]: results/issue-18-cross-tien.txt
 [quan-neighbors]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/commit/9d4dc65d7094d201d22181b502d0be888f97f218
 [tien-astar]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/commit/d0b91dc122ddd4d292a0a4f02ba856ccbdf548e4
