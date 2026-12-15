@@ -29,13 +29,13 @@ Mỗi ca ghi riêng kết quả mong đợi, kết quả thực tế, đánh gi�
 
 ### Giang kiểm thử `get_neighbors()` của Quân
 
-[Issue kiểm thử chéo #16][issue-16]. Các ca dùng tọa độ `(hàng, cột)` từ 0. File kiểm thử là `tests/test_cross_giang.py`.
+[Issue kiểm thử chéo #16][issue-16]. Các ca dùng tọa độ `(hàng, cột)` từ 0. Cả ba ca trong [file kiểm thử](tests/test_cross_giang.py) đều đạt. Log ghi kết quả mong đợi và thực tế của từng ca, với tổng kết `Ran 3 tests` và `OK`.
 
 | Ca | Đầu vào | Kết quả mong đợi | Kết quả thực tế | Đánh giá | Minh chứng |
 | --- | --- | --- | --- | --- | --- |
-| G1 — Góc trên trái, bên phải có tường | `["S#P", "..G"]`, vị trí `(0, 0)` | `[("DOWN", (1, 0))]` | Chờ cập nhật | Chờ chạy | [Log, ảnh terminal hoặc commit] |
-| G2 — Bốn phía đều là tường | `[".#.", "#S#", ".#."]`, vị trí `(1, 1)` | `[]` | Chờ cập nhật | Chờ chạy | [Log, ảnh terminal hoặc commit] |
-| G3 — Giữa vùng trống | `["...", ".S.", "..."]`, vị trí `(1, 1)` | `UP` tới `(0, 1)`, `RIGHT` tới `(1, 2)`, `DOWN` tới `(2, 1)`, `LEFT` tới `(1, 0)` | Chờ cập nhật | Chờ chạy | [Log, ảnh terminal hoặc commit] |
+| G1 — Góc trên trái, bên phải có tường | `["S#P", "..G"]`, vị trí `(0, 0)` | `[("DOWN", (1, 0))]` | `[("DOWN", (1, 0))]` | Đạt | [Log kiểm thử][giang-cross-log] |
+| G2 — Bốn phía đều là tường | `[".#.", "#S#", ".#."]`, vị trí `(1, 1)` | `[]` | `[]` | Đạt | [Log kiểm thử][giang-cross-log] |
+| G3 — Giữa vùng trống | `["...", ".S.", "..."]`, vị trí `(1, 1)` | `UP` tới `(0, 1)`, `RIGHT` tới `(1, 2)`, `DOWN` tới `(2, 1)`, `LEFT` tới `(1, 0)` | `[("UP", (0, 1)), ("RIGHT", (1, 2)), ("DOWN", (2, 1)), ("LEFT", (1, 0))]` | Đạt | [Log kiểm thử][giang-cross-log] |
 
 ### Quân kiểm thử `astar()` của Tiến
 
@@ -93,3 +93,4 @@ Ghi người trực tiếp thực hiện, phiên bản code đã chạy, cấu h
 [pr-14]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/pull/14
 [quan-mdp]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/commit/31b001cff91b2a2c9dccdbc975991e1f9a621bd9
 [tien-mdp-branch]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/tree/10-06-mdp-t%C3%ADch-h%E1%BB%A3p-value-iteration-v%C3%A0o-agent
+[giang-cross-log]: results/cross_giang.txt
