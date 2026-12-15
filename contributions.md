@@ -47,13 +47,23 @@ Mỗi ca ghi riêng kết quả mong đợi, kết quả thực tế, đánh gi�
 
 ### Tiến kiểm thử `build_mdp_model()` của Giang
 
-Dùng bản đồ `["S.P", "..G"]`, P ở `(0, 2)`, G ở `(1, 2)` và reward mặc định. Mỗi kết quả có dạng `(xác suất, trạng thái tiếp theo, điểm thưởng, đã giao hàng xong)`.
+[Issue kiểm thử chéo #18][issue-18] kiểm tra phần triển khai [#8][issue-8]. Dùng bản đồ tự dựng `["......", ".P....", "...S..", ".G....", "......"]`, P ở `(1, 1)`, G ở `(3, 1)` và điểm thưởng mặc định. Tọa độ `(hàng, cột)` bắt đầu từ 0. Xem [file kiểm thử](tests/test_cross_tien.py) và [log chạy test][tien-cross-log].
+
+Trong T1–T4, lệnh `UP` từ `(2, 3, False)` có thể đi thẳng tới `(1, 3, False)`, lệch trái tới `(2, 2, False)` hoặc lệch phải tới `(2, 4, False)`. Đi thẳng và lệch trái đưa robot gần P hơn một ô (`+0.05`), còn lệch phải đưa robot xa P hơn một ô (`-0.25`). Cả ba hướng đều chưa kết thúc. Bảng ghi xác suất theo thứ tự thẳng/trái/phải và số nhánh thực sự xuất hiện.
+
+Trong T5–T9, mỗi kết quả được ghi theo dạng `(xác suất, trạng thái tiếp theo, điểm thưởng, đã giao hàng xong)`. Hai hướng bị chặn ở T5 có xác suất `0.10` mỗi hướng và cùng chịu phạt `-0.10 - 0.50 = -0.60`. Bước lấy hàng ở T6 được `-0.10 + 2.00 = 1.90`. Bước giao hàng ở T7 được `-0.10 + 10.00 + 0.15 = 10.05`. Khi chưa có hàng, ô G được tính điểm theo khoảng cách đến P. T8 tiến gần P một ô và T9 đi xa P một ô.
 
 | Ca | Đầu vào | Kết quả mong đợi | Kết quả thực tế | Đánh giá | Minh chứng |
 | --- | --- | --- | --- | --- | --- |
-| T1 — Lấy hàng khi không trượt | Trạng thái `(0, 1, False)`, lệnh `RIGHT`, slip `0` | Một kết quả `(1.0, (0, 2, True), 1.90, False)` | Chờ cập nhật | Chờ chạy | [File test, log hoặc commit] |
-| T2 — Ba nhánh khi có trượt | Trạng thái `(0, 1, False)`, lệnh `RIGHT`, slip `0.2` | Đi đúng `(0.8, (0, 2, True), 1.90, False)`, lệch lên `(0.1, (0, 1, False), -0.60, False)`, lệch xuống `(0.1, (1, 1, False), -0.25, False)` | Chờ cập nhật | Chờ chạy | [File test, log hoặc commit] |
-| T3 — Giao hàng | Trạng thái `(0, 2, True)`, lệnh `DOWN`, slip `0` | Một kết quả `(1.0, (1, 2, True), 10.05, True)` | Chờ cập nhật | Chờ chạy | [File test, log hoặc commit] |
+| T1 — Ô trống | `(2, 3, False)`, `UP`, slip `0` | `100% / 0% / 0%`, 1 nhánh | `100% / 0% / 0%`, 1 nhánh | Đạt | [Log][tien-cross-log] |
+| T2 — Ô trống | `(2, 3, False)`, `UP`, slip `0.2` | `80% / 10% / 10%`, 3 nhánh | `80% / 10% / 10%`, 3 nhánh | Đạt | [Log][tien-cross-log] |
+| T3 — Ô trống | `(2, 3, False)`, `UP`, slip `0.4` | `60% / 20% / 20%`, 3 nhánh | `60% / 20% / 20%`, 3 nhánh | Đạt | [Log][tien-cross-log] |
+| T4 — Ô trống | `(2, 3, False)`, `UP`, slip `1` | `0% / 50% / 50%`, 2 nhánh | `0% / 50% / 50%`, 2 nhánh | Đạt | [Log][tien-cross-log] |
+| T5 — Gộp va chạm | `(2, 3, False)`, `UP`, slip `0.2`, hàng chứa S đổi thành `..#S#.` | Đúng 2 nhánh `(0.80, (1, 3, False), 0.05, False)` và `(0.20, (2, 3, False), -0.60, False)` | Đúng 2 nhánh `(0.80, (1, 3, False), 0.05, False)` và `(0.20, (2, 3, False), -0.60, False)` | Đạt | [Log][tien-cross-log] |
+| T6 — Lấy hàng lần đầu | `(1, 2, False)`, `LEFT`, slip `0` | `(1.0, (1, 1, True), 1.90, False)` | `(1.0, (1, 1, True), 1.90, False)` | Đạt | [Log][tien-cross-log] |
+| T7 — Giao hàng | `(3, 2, True)`, `LEFT`, slip `0` | `(1.0, (3, 1, True), 10.05, True)` | `(1.0, (3, 1, True), 10.05, True)` | Đạt | [Log][tien-cross-log] |
+| T8 — Vào G khi chưa có hàng, gần P hơn | `(3, 2, False)`, `LEFT`, slip `0` | `(1.0, (3, 1, False), 0.05, False)` | `(1.0, (3, 1, False), 0.05, False)` | Đạt | [Log][tien-cross-log] |
+| T9 — Vào G khi chưa có hàng, xa P hơn | `(2, 1, False)`, `DOWN`, slip `0` | `(1.0, (3, 1, False), -0.25, False)` | `(1.0, (3, 1, False), -0.25, False)` | Đạt | [Log][tien-cross-log] |
 
 ## 4. Thực nghiệm và phân tích
 
@@ -72,6 +82,8 @@ Ghi người trực tiếp thực hiện, phiên bản code đã chạy, cấu h
 [issue-8]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/8
 [issue-10]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/10
 [issue-16]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/16
+[issue-18]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/18
+[tien-cross-log]: results/issue-18-cross-tien.txt
 [quan-neighbors]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/commit/9d4dc65d7094d201d22181b502d0be888f97f218
 [tien-astar]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/commit/d0b91dc122ddd4d292a0a4f02ba856ccbdf548e4
 [tien-astar-test]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/commit/eddeaf48b9094698e8c2c86986ad454e4ae0da68
