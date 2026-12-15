@@ -74,7 +74,7 @@ Ghi người trực tiếp thực hiện, phiên bản code đã chạy, cấu h
 | Đánh giá A* baseline | [Tên] | Commit của bản được chạy, bản đồ, seed, slip và bốn chỉ số | [JSON hoặc log] |
 | Đánh giá MDP | [Tên] | Commit và kết quả với cùng bản đồ, seed và slip như A* | [JSON hoặc log] |
 | Thí nghiệm thay đổi điều kiện | [Tên] | Điều kiện hoặc tham số đã đổi và ảnh hưởng quan sát được | [JSON, bảng hoặc biểu đồ] |
-| Phân tích lượt chạy cụ thể | [Tên] | Bản đồ, seed, slip, hành vi quan sát được và hướng cải thiện | [Log, replay hoặc mục trong slide báo cáo] |
+| Phân tích lượt chạy cụ thể (#25) | Phan Thị Hương Giang | Tái hiện A* tại commit [`0c5301b`](https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/commit/0c5301bae7f08c288c05319ccf505fde02e5ce83) trên `warehouse_b`, seed `4`, slip `0.2`, tối đa 100 bước và reward mặc định. Giao hàng thành công sau 23 bước, tổng reward 9.8. Ở bước 18–19, robot chọn `DOWN` nhưng đứng nguyên tại `(6, 7)` và nhận `−0.60` mỗi bước. Đề xuất dùng MDP để xét xác suất trượt và điểm phạt va chạm khi chọn hành động. | [Replay JSON](results/astar_replay_warehouse_b_seed4.json) · [Ảnh bước 19](results/astar_b_seed4_step19.png) · [Ảnh kết quả cuối](results/astar_b_seed4_final.png) |
 
 [issue-1]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/1
 [issue-2]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/2
