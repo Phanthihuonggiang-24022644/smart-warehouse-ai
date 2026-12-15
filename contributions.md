@@ -39,11 +39,13 @@ Mỗi ca ghi riêng kết quả mong đợi, kết quả thực tế, đánh gi�
 
 ### Quân kiểm thử `astar()` của Tiến
 
+[Issue kiểm thử chéo #17][issue-17]. Các ca dùng tọa độ `(hàng, cột)` từ 0. Xem [file kiểm thử](tests/test_cross_quan.py) và [log chạy lại][quan-cross-log].
+
 | Ca | Đầu vào | Kết quả mong đợi | Kết quả thực tế | Đánh giá | Minh chứng |
 | --- | --- | --- | --- | --- | --- |
-| Q1 — Tìm đường vòng | `["S#G", "..."]`, từ `(0, 0)` đến `(0, 2)` | Đường ngắn nhất gồm 4 bước `DOWN`, `RIGHT`, `RIGHT`, `UP` | Chờ cập nhật | Chờ chạy | [File test, log hoặc commit] |
-| Q2 — Đích bị ngăn cách | `["S#G", ".#."]`, từ `(0, 0)` đến `(0, 2)` | `None` | Chờ cập nhật | Chờ chạy | [File test, log hoặc commit] |
-| Q3 — Đã ở đích | `["S#G", "..."]`, điểm đầu và đích đều là `(0, 0)` | `[]` | Chờ cập nhật | Chờ chạy | [File test, log hoặc commit] |
+| Q1 — Tìm đường vòng | `["S#G", "..."]`, từ `(0, 0)` đến `(0, 2)` | Đường ngắn nhất gồm 4 bước `DOWN`, `RIGHT`, `RIGHT`, `UP` | Trả về `['DOWN', 'RIGHT', 'RIGHT', 'UP']` (4 bước hợp lệ, tới đúng `(0, 2)`) | Đạt | `tests/test_cross_quan.py` (`test_q1_detour_around_blocked_direct_path`) |
+| Q2 — Đích bị ngăn cách | `["S#G", ".#."]`, từ `(0, 0)` đến `(0, 2)` | `None` | `None` | Đạt | `tests/test_cross_quan.py` (`test_q2_blocked_target_returns_none`) |
+| Q3 — Đã ở đích | `["S#G", "..."]`, điểm đầu và đích đều là `(0, 0)` | `[]` | `[]` | Đạt | `tests/test_cross_quan.py` (`test_q3_same_start_and_target_returns_empty_list`) |
 
 ### Tiến kiểm thử `build_mdp_model()` của Giang
 
@@ -82,6 +84,7 @@ Ghi người trực tiếp thực hiện, phiên bản code đã chạy, cấu h
 [issue-8]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/8
 [issue-10]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/10
 [issue-16]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/16
+[issue-17]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/17
 [issue-18]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/18
 [tien-cross-log]: results/issue-18-cross-tien.txt
 [quan-neighbors]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/commit/9d4dc65d7094d201d22181b502d0be888f97f218
@@ -94,3 +97,4 @@ Ghi người trực tiếp thực hiện, phiên bản code đã chạy, cấu h
 [quan-mdp]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/commit/31b001cff91b2a2c9dccdbc975991e1f9a621bd9
 [tien-mdp-branch]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/tree/10-06-mdp-t%C3%ADch-h%E1%BB%A3p-value-iteration-v%C3%A0o-agent
 [giang-cross-log]: results/cross_giang.txt
+[quan-cross-log]: results/cross_quan.txt
