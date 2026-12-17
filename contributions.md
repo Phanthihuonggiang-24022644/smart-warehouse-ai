@@ -75,7 +75,7 @@ Ghi người trực tiếp thực hiện, phiên bản code đã chạy, cấu h
 | --- | --- | --- | --- |
 | Đánh giá A* baseline | Phan Thị Hương Giang | Chạy bản A* tại commit [`0c5301b`](https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/commit/0c5301bae7f08c288c05319ccf505fde02e5ce83) trên `warehouse_a`, `warehouse_b`, `warehouse_c`, seed `0–9` mỗi bản đồ (30 lượt), slip `0.2`, tối đa 100 bước/lượt và reward mặc định. Kết quả đạt `success_rate = 100% (30/30)`, `mean_reward = 11.163`, `mean_steps = 18.37`, `mean_steps_successful = 18.37`. | [JSON](results/astar_baseline_issue22.json) · [Log](results/astar_baseline_issue22.log) |
 | [Đánh giá MDP][issue-23] | Đặng Trần Tiến (phụ trách), Codex (chạy) | Chạy commit [`4b29e8e`](https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/commit/4b29e8eddb3ea8f488efc8caf112cf1dd4bb98ed) trên cùng 3 bản đồ và seed `0–9` của A* (30 lượt), slip `0.2`, tối đa 100 bước mỗi lượt và reward mặc định. | [JSON](results/mdp_issue23.json) · [Log và lệnh chạy](results/mdp_issue23.log) |
-| Thí nghiệm thay đổi điều kiện | [Tên] | Điều kiện hoặc tham số đã đổi và ảnh hưởng quan sát được | [JSON, bảng hoặc biểu đồ] |
+| Thí nghiệm thay đổi điều kiện (#24) | Trần Lê Quân | Đánh giá A* (commit [`0c5301b`](https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/commit/0c5301bae7f08c288c05319ccf505fde02e5ce83)) và MDP (commit [`4b29e8e`](https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/commit/4b29e8eddb3ea8f488efc8caf112cf1dd4bb98ed)) trên `warehouse_a`, `warehouse_b`, `warehouse_c`, seed `0–9` (30 lượt/mức), tối đa 100 bước, reward mặc định với `slip` ở 3 mức `0`, `0.2` (tái sử dụng từ #22, #23) và `0.4`. Khi `slip` tăng từ `0` lên `0.4`, `success_rate` giữ `100%` nhưng `mean_steps` tăng hơn gấp đôi (`14.00 → 28.43` với A*, `14.00 → 29.17` với MDP) và `mean_reward` giảm mạnh (`12.550 → 8.057` với A*, `12.550 → 7.950` với MDP). | [A* slip 0](results/astar_slip0_issue24.json) · [A* slip 0.2](results/astar_baseline_issue22.json) · [A* slip 0.4](results/astar_slip04_issue24.json) · [MDP slip 0](results/mdp_slip0_issue24.json) · [MDP slip 0.2](results/mdp_issue23.json) · [MDP slip 0.4](results/mdp_slip04_issue24.json) |
 | Phân tích lượt chạy cụ thể (#25) | Phan Thị Hương Giang | Tái hiện A* tại commit [`0c5301b`](https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/commit/0c5301bae7f08c288c05319ccf505fde02e5ce83) trên `warehouse_b`, seed `4`, slip `0.2`, tối đa 100 bước và reward mặc định. Giao hàng thành công sau 23 bước, tổng reward 9.8. Ở bước 18–19, robot chọn `DOWN` nhưng đứng nguyên tại `(6, 7)` và nhận `−0.60` mỗi bước. Đề xuất dùng MDP để xét xác suất trượt và điểm phạt va chạm khi chọn hành động. | [Replay JSON](results/astar_replay_warehouse_b_seed4.json) · [Ảnh bước 19](results/astar_b_seed4_step19.png) · [Ảnh kết quả cuối](results/astar_b_seed4_final.png) |
 
 ### So sánh A* và MDP ở slip 0.2
@@ -89,6 +89,19 @@ Ghi người trực tiếp thực hiện, phiên bản code đã chạy, cấu h
 
 Cả hai giao hàng thành công ở cả 30 lượt. MDP có reward trung bình cao hơn 0.154 và dùng tổng cộng 550 bước so với 551 của A*. Số bước thay đổi theo bản đồ. MDP dùng thêm 2 bước trên `warehouse_a` và giảm lần lượt 1 và 2 bước trên `warehouse_b` và `warehouse_c`. Các kết quả áp dụng cho bộ bản đồ và seed ở slip 0.2.
 
+### Ảnh hưởng của xác suất trượt (`slip`) đến A* và MDP (#24)
+
+| Mức `slip` | Thuật toán | Tỷ lệ thành công (`success_rate`) | Reward trung bình (`mean_reward`) | Số bước TB mọi lượt (`mean_steps`) | Số bước TB lượt thành công (`mean_steps_successful`) |
+| :---: | --- | ---: | ---: | ---: | ---: |
+| 0.0 | A* (`0c5301b`) | 100.0% (30/30) | 12.550 | 14.00 | 14.00 |
+| 0.0 | MDP (`4b29e8e`) | 100.0% (30/30) | 12.550 | 14.00 | 14.00 |
+| 0.2 | A* (`0c5301b`) | 100.0% (30/30) | 11.163 | 18.37 | 18.37 |
+| 0.2 | MDP (`4b29e8e`) | 100.0% (30/30) | 11.317 | 18.33 | 18.33 |
+| 0.4 | A* (`0c5301b`) | 100.0% (30/30) | 8.057 | 28.43 | 28.43 |
+| 0.4 | MDP (`4b29e8e`) | 100.0% (30/30) | 7.950 | 29.17 | 29.17 |
+
+Khi `slip` tăng từ `0` lên `0.4`, cả hai thuật toán đều giữ tỷ lệ thành công 100% nhưng `mean_steps` tăng hơn gấp đôi và `mean_reward` giảm gần 4.6 điểm do robot bị lệch hướng nhiều lần. Ở `slip = 0`, hai thuật toán đạt kết quả bằng nhau (`12.550` reward, `14.00` bước). Ở `slip = 0.2`, MDP nhỉnh hơn A* (`11.317` so với `11.163`) nhờ tránh hành lang hẹp dễ va chạm tường. Ở `slip = 0.4`, đường đi vòng an toàn của MDP dài hơn khiến robot chịu thêm nhiều lần trượt trên đường đi, làm `mean_steps` cao hơn A* `0.74` bước (`29.17` so với `28.43`) và `mean_reward` thấp hơn `0.107`.
+
 [issue-1]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/1
 [issue-2]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/2
 [issue-3]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/3
@@ -98,6 +111,7 @@ Cả hai giao hàng thành công ở cả 30 lượt. MDP có reward trung bình
 [issue-17]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/17
 [issue-18]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/18
 [issue-23]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/23
+[issue-24]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/issues/24
 [tien-cross-log]: results/issue-18-cross-tien.txt
 [quan-neighbors]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/commit/9d4dc65d7094d201d22181b502d0be888f97f218
 [tien-astar]: https://github.com/Phanthihuonggiang-24022644/smart-warehouse-ai/commit/d0b91dc122ddd4d292a0a4f02ba856ccbdf548e4
